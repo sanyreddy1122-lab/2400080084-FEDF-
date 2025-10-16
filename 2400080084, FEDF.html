@@ -1,0 +1,81 @@
+import javafx.application.Application;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ListView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class ProductListApp extends Application {
+
+    private final List<Product> products = List.of(
+        new Product("Notebook", 2.99, "Stationery"),
+        new Product("Backpack", 29.99, "Bags"),
+        new Product("Pen", 1.49, "Stationery"),
+        new Product("Laptop", 799.99, "Electronics"),
+        new Product("Headphones", 49.99, "Electronics")
+    );
+
+    private final String[] categories = {"All", "Stationery", "Bags", "Electronics"};
+    private final ObservableList<String> displayedItems = FXCollections.observableArrayList();
+
+    @Override
+    public void start(Stage primaryStage) {
+        VBox root = new VBox(10);
+        root.setPadding(new Insets(10));
+
+        HBox buttonBox = new HBox(10);
+        for (String category : categories) {
+            Button button = new Button(category);
+            button.setOnAction(e -> updateList(category));
+            buttonBox.getChildren().add(button);
+        }
+
+        ListView<String> listView = new ListView<>(displayedItems);
+        updateList("All");
+
+        root.getChildren().addAll(buttonBox, listView);
+
+        Scene scene = new Scene(root, 400, 300);
+        primaryStage.setTitle("Product List");
+        primaryStage.setScene(scene);
+        primaryStage.show();
+    }
+
+    private void updateList(String category) {
+        List<Product> filtered = category.equals("All")
+            ? products
+            : products.stream().filter(p -> p.getCategory().equals(category)).collect(Collectors.toList());
+
+        displayedItems.setAll(filtered.stream()
+            .map(p -> p.getName() + " - $" + p.getPrice())
+            .collect(Collectors.toList()));
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+
+    static class Product {
+        private final String name;
+        private final double price;
+        private final String category;
+
+        public Product(String name, double price, String category) {
+            this.name = name;
+            this.price = price;
+            this.category = category;
+        }
+
+        public String getName() { return name; }
+        public double getPrice() { return price; }
+        public String getCategory() { return category; }
+    }
+}
